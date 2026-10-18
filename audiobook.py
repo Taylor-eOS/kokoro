@@ -8,17 +8,15 @@ input_file = 'input.txt'
 log_file = 'chunks.txt'
 test_mode_on = False
 default_language = 'en'
-default_language = input(f"Speaker language ({default_language}): ") or default_language
-segmenter = pysbd.Segmenter(language=default_language, clean=False)
-speaker_voices = ['bf_isabella', 'af_heart', 'am_michael', 'af_sky', 'am_adam', 'af_nova', 'af_alloy']
-speaker_voice = speaker_voices[0]
+speaker_voices = ['af_heart', 'af_sky', 'af_nova', 'af_alloy', 'af_aoede', 'af_bella', 'af_jessica', 'af_kore', 'af_nicole', 'af_river', 'af_sarah ', 'am_michael', 'am_adam', 'am_echo', 'am_eric', 'am_fenrir', 'am_liam', 'am_onyx', 'am_puck', 'bf_isabella', 'bf_alice', 'bf_emma', 'bf_lily', 'bm_daniel', 'bm_fable', 'bm_george', 'bm_lewis']
+speaker_voice = 'bf_isabella'
 speaker_voice_speed = 1.0
 max_sentences_per_audio_file = 140
-offset = int(input("Chapter index offset (-1 = prologue): ") or 1)
-
-#load models after startup
-from generate import generate_audio, save_audio
-from pydub import AudioSegment
+offset = 1
+segmenter = None
+generate_audio = None
+save_audio = None
+AudioSegment = None
 
 def select_speaker_voice():
     for index, voice in enumerate(speaker_voices, 1):
@@ -33,7 +31,17 @@ def select_speaker_voice():
             return choice
         print("Invalid selection")
 
-speaker_voice = select_speaker_voice()
+def configure():
+    global default_language, segmenter, speaker_voice, offset
+    default_language = input(f"Speaker language ({default_language}): ") or default_language
+    segmenter = pysbd.Segmenter(language=default_language, clean=False)
+    offset = int(input("Chapter index offset (-1 = prologue): ") or offset)
+    speaker_voice = select_speaker_voice()
+
+def load_models():
+    global generate_audio, save_audio, AudioSegment
+    from generate import generate_audio, save_audio
+    from pydub import AudioSegment
 
 def split_into_chapters(text):
     parts = re.split(r'\n\s*\n+', text.strip())
@@ -57,6 +65,9 @@ def split_chapter_sentences(chap, max_sentences=max_sentences_per_audio_file):
     return chunks
 
 def main():
+    configure()
+    if not test_mode_on:
+        load_models()
     print(f"Speaker voice: {speaker_voice}")
     text = Path(input_file).read_text(encoding='utf-8')
     chapters = split_into_chapters(text)
