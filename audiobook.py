@@ -11,6 +11,7 @@ default_language = 'en'
 speaker_voices = ['af_heart', 'af_sky', 'af_nova', 'af_alloy', 'af_aoede', 'af_bella', 'af_jessica', 'af_kore', 'af_nicole', 'af_river', 'af_sarah ', 'am_michael', 'am_adam', 'am_echo', 'am_eric', 'am_fenrir', 'am_liam', 'am_onyx', 'am_puck', 'bf_isabella', 'bf_alice', 'bf_emma', 'bf_lily', 'bm_daniel', 'bm_fable', 'bm_george', 'bm_lewis']
 speaker_voice = 'bf_isabella'
 speaker_voice_speed = 1.0
+silence_ms = 700
 max_sentences_per_audio_file = 140
 offset = 1
 segmenter = None
@@ -84,7 +85,8 @@ def main():
                 audio = generate_audio(chunk, speaker_voice, speaker_voice_speed)
                 save_audio(audio, wav_path)
                 mp3_path = f"chunk_{label}.mp3"
-                AudioSegment.from_wav(wav_path).export(mp3_path, format='mp3')
+                segment = AudioSegment.from_wav(wav_path) + AudioSegment.silent(duration=silence_ms)
+                segment.export(mp3_path, format='mp3')
                 try:
                     os.remove(wav_path)
                 except FileNotFoundError:

@@ -5,21 +5,19 @@ import os
 import shutil
 
 speed = 1.0
-
 voice_groups = {
     'am': ['am_adam', 'am_echo', 'am_eric', 'am_fenrir', 'am_liam', 'am_michael', 'am_onyx', 'am_puck', 'am_santa'],
     'af': ['af_alloy', 'af_aoede', 'af_bella', 'af_heart', 'af_jessica', 'af_kore', 'af_nicole', 'af_nova', 'af_river', 'af_sarah', 'af_sky'],
     'bf': ['bf_alice', 'bf_emma', 'bf_isabella', 'bf_lily'],
     'bm': ['bm_daniel', 'bm_fable', 'bm_george', 'bm_lewis'],
 }
-
 group_labels = {
     'am': 'American Male',
     'af': 'American Female',
     'bm': 'British Male',
     'bf': 'British Female',
 }
-
+text = input("Enter sample sentence (default): ") or "Human nature is not defined outside of transactions involving other humans."
 SAMPLE_RATE = 24000
 
 def pick_voice_group():
@@ -69,10 +67,10 @@ def generate_group_speakers(text, group):
 
 def process_text_to_audio():
     group = pick_voice_group()
-    text = input("Enter sample sentence (default): ") or "Human nature is not defined outside of transactions involving other humans."
     if not text:
         raise ValueError("Input text is empty")
     generate_group_speakers(text, group)
 
 if __name__ == '__main__':
     process_text_to_audio()
+
