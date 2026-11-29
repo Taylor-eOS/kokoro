@@ -30,7 +30,7 @@ def split_sentences(text):
     for e in elems:
         if e == PAR:
             if buf: chunks.append(buf.strip()); buf = ''
-            chunks.append('') 
+            chunks.append('')
         else:
             if len(buf) + len(e) + 1 > MAX_CHARS:
                 chunks.append(buf.strip())
@@ -41,15 +41,12 @@ def split_sentences(text):
     return [c for c in chunks if c is not None]
 
 def parse_turns(text):
-    raw = re.split(r'(?m)^---\s*$', text.strip())
+    parts = re.split(r'\n\n(User|Assistant):', '\n\n' + text.strip())
     turns = []
-    for section in raw:
-        lines = section.strip().splitlines()
-        if not lines: continue
-        label = lines[0].rstrip(':').strip()
-        content = '\n'.join(lines[1:]).strip()
+    for i in range(1, len(parts) - 1, 2):
+        content = parts[i + 1].strip()
         if content:
-            turns.append((label, content))
+            turns.append((parts[i], content))
     return turns
 
 def strip_bracketed(text):
@@ -79,13 +76,11 @@ def main():
                 save_audio(wav, wav_path)
                 seg = AudioSegment.from_wav(wav_path)
                 os.remove(wav_path)
-
                 if prev_label is None:
                     combined += seg
                 else:
                     pause = PAUSE if label != prev_label else PAUSE/2
                     combined += AudioSegment.silent(duration=pause) + seg
-
                 prev_label = label
             idx += 1
     if not TEST:
@@ -95,4 +90,3 @@ if __name__ == '__main__':
     try: os.remove(LOG_FILE)
     except FileNotFoundError: pass
     main()
-
